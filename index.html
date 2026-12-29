@@ -1,0 +1,1506 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="See What I See">
+<meta property="og:title" content="See What I See — Color Vision Preview">
+<meta property="og:description" content="Open this link to see an interactive preview of how color differences look to me—drag the slider or test your own photos.">
+<meta property="og:type" content="website">
+<title>See What I See</title>
+<style>
+  * { box-sizing: border-box; }
+  :root {
+    --bg: #f5f5f1;
+    --card: #ffffff;
+    --border: #deded8;
+    --ink: #1e2930;
+    --muted: #52616a;
+    --accent: #203e50;
+    --accent-soft: #e8eff3;
+    --focus: #2b74d6;
+    --danger: #9f2d2d;
+  }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--ink);
+    font: 17px/1.45 system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    -webkit-text-size-adjust: 100%;
+  }
+  main {
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 20px 16px calc(32px + env(safe-area-inset-bottom, 0px));
+  }
+  h1 { font-size: 32px; letter-spacing: -0.03em; margin: 0 0 4px; }
+  h2 { font-size: 22px; margin: 0 0 10px; letter-spacing: -0.01em; }
+  h3 { font-size: 18px; margin: 0 0 8px; }
+  p { margin: 0 0 12px; }
+  section {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 20px;
+    margin: 16px 0;
+  }
+  button {
+    font: inherit;
+    font-weight: 600;
+    border: 1px solid #b9c1c4;
+    border-radius: 12px;
+    padding: 12px 14px;
+    background: #fff;
+    color: var(--ink);
+    cursor: pointer;
+    min-height: 48px;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+  }
+  button.primary {
+    background: var(--accent);
+    color: #fff;
+    border-color: var(--accent);
+    display: block;
+    width: 100%;
+  }
+  button.secondary {
+    background: var(--accent-soft);
+    border-color: #c7d5de;
+    color: var(--accent);
+  }
+  button.danger {
+    background: #fdf2f2;
+    border-color: #e4b4b4;
+    color: var(--danger);
+  }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  button:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  summary:focus-visible {
+    outline: 3px solid var(--focus);
+    outline-offset: 2px;
+  }
+  input[type="text"],
+  input[type="url"],
+  textarea,
+  select {
+    font: inherit;
+    width: 100%;
+    min-height: 46px;
+    padding: 10px 12px;
+    border: 1px solid #b9c1c4;
+    border-radius: 10px;
+    background: #fff;
+    color: var(--ink);
+    margin-top: 4px;
+  }
+  textarea { min-height: 88px; resize: vertical; line-height: 1.4; }
+  input[type="range"] {
+    width: 100%;
+    min-height: 44px;
+    accent-color: var(--accent);
+    cursor: pointer;
+  }
+  label { display: block; margin: 10px 0; font-weight: 500; }
+  small, .muted { color: var(--muted); font-size: 14px; }
+  progress { width: 100%; height: 10px; accent-color: var(--accent); margin: 6px 0 14px; }
+  canvas { width: 100%; height: auto; border-radius: 10px; display: block; background: #fff; }
+  details { margin-top: 16px; border-top: 1px solid var(--border); padding-top: 12px; }
+  summary { cursor: pointer; font-weight: 600; padding: 6px 0; }
+  hr { border: 0; border-top: 1px solid var(--border); margin: 20px 0; }
+  [hidden] { display: none !important; }
+
+  .banner {
+    background: var(--accent-soft);
+    border: 1px solid #c7d5de;
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin: 0 0 14px;
+    font-size: 15px;
+  }
+  .banner.warn {
+    background: #fff6e5;
+    border-color: #e6c687;
+    color: #5b4110;
+  }
+  .callout {
+    background: #f2f6f8;
+    border-left: 4px solid var(--accent);
+    padding: 10px 12px;
+    border-radius: 0 10px 10px 0;
+    font-size: 14px;
+    margin: 12px 0 14px;
+  }
+  .actions {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin: 12px 0;
+  }
+  .actions > button { flex: 1 1 140px; }
+
+  /* 10-swatch live portrait strips */
+  .strip-label { font-size: 14px; color: var(--muted); margin: 8px 0 4px; font-weight: 500; }
+  .strip-row {
+    display: grid;
+    grid-template-columns: repeat(10, 1fr);
+    gap: 4px;
+    margin-bottom: 8px;
+  }
+  .strip-tile {
+    height: 36px;
+    border-radius: 6px;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+  }
+
+  /* 6-tile (2x3) visual matching grids */
+  .grid-label { font-size: 15px; font-weight: 600; color: var(--muted); margin: 12px 0 6px; }
+  .tile-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+  .tile {
+    height: 54px;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+  }
+  .set-btn { width: 100%; margin-bottom: 6px; }
+
+  /* Share-by-text box */
+  .share-card {
+    background: #f8fafb;
+    border: 1px solid #d4e0e6;
+    border-radius: 14px;
+    padding: 14px;
+    margin: 14px 0;
+  }
+
+  /* Photo comparison layout */
+  .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .segmented {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6px;
+    background: var(--bg);
+    padding: 4px;
+    border-radius: 12px;
+    margin: 12px 0;
+  }
+  .segmented button {
+    min-height: 40px;
+    padding: 8px 10px;
+    border: 0;
+    background: transparent;
+    color: var(--muted);
+    font-size: 15px;
+  }
+  .segmented button[aria-pressed="true"] {
+    background: #fff;
+    color: var(--ink);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
+  }
+  .split-wrap { position: relative; }
+  #splitCanvas { touch-action: pan-y; cursor: ew-resize; }
+  .split-slider { margin-top: 6px; }
+  .cap { text-align: center; font-size: 14px; font-weight: 600; margin: 6px 0 0; color: var(--muted); }
+  .status { min-height: 1.4em; margin: 8px 0; }
+
+  .fallback-box {
+    margin-top: 14px;
+    padding: 12px;
+    border: 1px dashed #9fb0ba;
+    border-radius: 12px;
+    background: #fafaf7;
+    text-align: center;
+  }
+  .fallback-box img { max-width: 100%; height: auto; border-radius: 8px; margin-top: 8px; display: block; }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  @media (max-width: 400px) {
+    main { padding: 14px 10px calc(28px + env(safe-area-inset-bottom, 0px)); }
+    section { padding: 15px; }
+    .strip-tile { height: 28px; }
+    .tile { height: 46px; }
+  }
+  @media (max-height: 520px) and (orientation: landscape) {
+    .tile { height: 34px; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <h1>See What I See</h1>
+  <p class="muted">Show friends and family how red-green color differences compress for you.</p>
+
+  <!-- HOME -->
+  <section id="home">
+    <h2>Match your colors</h2>
+    <p>Compare 6-color palettes to build a personal color preview in 10 quick rounds—then test it on any photo and text your link to friends on iPhone or Android.</p>
+    <p class="muted"><strong>Before you start:</strong> Turn off Night Shift, True Tone, Eye Comfort Shield, and color filters. If your phone has a Vivid vs. Natural screen mode, switch to <strong>Natural / Standard</strong> while matching so extra saturation doesn't throw off the test.</p>
+    <button type="button" class="primary" id="startBtn">Start matching · 10 rounds</button>
+    <div class="actions">
+      <button type="button" id="skipBtn">Skip to photo simulator</button>
+    </div>
+  </section>
+
+  <!-- 10-ROUND 6-TILE MATCHER -->
+  <section id="test" hidden>
+    <div id="roundMeta" class="muted"></div>
+    <progress id="progress" max="10" value="0"></progress>
+    <h2 id="testHeading">Which set looks more like Original?</h2>
+    <p id="testSub" class="muted"></p>
+
+    <div class="grid-label">Original</div>
+    <div id="gridOrig" class="tile-grid" aria-label="Original 6-color palette"></div>
+
+    <!-- Phase 1: Set A vs Set B -->
+    <div id="phaseType">
+      <div class="grid-label">Set A</div>
+      <div id="gridA" class="tile-grid" aria-label="Simulated palette Set A"></div>
+      <button type="button" class="set-btn" id="pickA">Set A is closer</button>
+
+      <div class="grid-label">Set B</div>
+      <div id="gridB" class="tile-grid" aria-label="Simulated palette Set B"></div>
+      <button type="button" class="set-btn" id="pickB">Set B is closer</button>
+
+      <div class="actions">
+        <button type="button" id="pickSame">They look the same</button>
+        <button type="button" id="pickDiff">Both look different</button>
+      </div>
+    </div>
+
+    <!-- Phase 2: Strength dial-in -->
+    <div id="phaseStrength" hidden>
+      <div class="grid-label">Your match</div>
+      <div id="gridMatch" class="tile-grid" aria-label="Candidate match palette"></div>
+      <div class="actions">
+        <button type="button" class="primary" id="pickIdentical">Almost identical</button>
+        <button type="button" id="pickChanged">I see a difference</button>
+      </div>
+    </div>
+
+    <div class="actions" style="margin-top:16px;">
+      <button type="button" id="undoBtn">Undo last</button>
+      <button type="button" id="finishEarlyBtn" hidden>Finish early</button>
+      <button type="button" id="cancelTestBtn">Cancel</button>
+    </div>
+  </section>
+
+  <!-- RESULT, TEXT SHARING & PHOTO SIMULATOR -->
+  <section id="result" hidden>
+    <div id="sharedBanner" class="banner" hidden>
+      <strong id="sharedTitle">Viewing a shared profile.</strong>
+      <span id="sharedDesc"> Drag the slider below or upload your own photo to explore it, or run matching for your own eyes.</span>
+    </div>
+
+    <h2>Your color portrait</h2>
+    <div class="strip-label">Original colors</div>
+    <div id="stripOrig" class="strip-row" aria-label="Original 10-color strip"></div>
+    <div class="strip-label">What I see (estimate)</div>
+    <div id="stripSim" class="strip-row" aria-label="Estimated vision 10-color strip"></div>
+
+    <p id="profileText" aria-live="polite" style="font-weight:600;margin-top:10px;"></p>
+
+    <div class="callout" id="sanityNote">
+      <strong>Quick check:</strong> If you have red-green color blindness and both strips (or both photos below) look almost identical to you, that's a good sign—it means the preview is hiding only the color differences you don't rely on, so others can see your view.
+    </div>
+
+    <div class="actions">
+      <button type="button" id="rematchBtn">Rematch colors · 10 rounds</button>
+      <button type="button" class="secondary" id="toggleShareBtn">Share by text</button>
+    </div>
+
+    <!-- Share by text panel -->
+    <div id="shareProfilePanel" class="share-card" hidden>
+      <h3>Share by text (iPhone &amp; Android)</h3>
+      <p class="muted" style="margin-bottom:8px;">Send a link that opens your exact color settings directly in Safari or Chrome—with a sample scene ready to drag and compare.</p>
+
+      <div id="localHostWarn" class="banner warn" hidden>
+        <strong>Hosting needed for clickable links:</strong> You opened this page as a local file or preview. Drop <code>index.html</code> onto a free HTTPS host (like Netlify Drop or GitHub Pages), paste that URL below to build your text link, or scroll down to text a side-by-side comparison photo right now.
+        <label for="hostedUrlInput" style="margin-top:8px;">
+          Your hosted web address (optional)
+          <input id="hostedUrlInput" type="url" placeholder="https://your-site.netlify.app/">
+        </label>
+      </div>
+
+      <label for="senderName">
+        Your first name (optional, shown on their screen)
+        <input id="senderName" type="text" maxlength="24" placeholder="e.g. Seth">
+      </label>
+
+      <label for="smsPreview">
+        Text message preview
+        <textarea id="smsPreview" readonly></textarea>
+      </label>
+
+      <div class="actions">
+        <button type="button" class="primary" id="nativeShareLinkBtn">Share link</button>
+        <button type="button" class="secondary" id="openSmsBtn">Open Messages (SMS)</button>
+        <button type="button" id="copySmsBtn">Copy text &amp; link</button>
+      </div>
+      <p id="shareLinkStatus" class="status muted" role="status"></p>
+    </div>
+
+    <details id="manualPanel">
+      <summary>Adjust simulation manually</summary>
+      <label for="typeSelect">
+        Color model
+        <select id="typeSelect">
+          <option value="d">Green-weak (deutan)</option>
+          <option value="p">Red-weak (protan)</option>
+        </select>
+      </label>
+      <label for="strengthRange">
+        Simulation strength: <output id="strengthLabel" for="strengthRange">50%</output>
+        <input id="strengthRange" type="range" min="0" max="100" value="50">
+      </label>
+      <div class="actions">
+        <button type="button" id="restoreBtn">Restore matching estimate</button>
+      </div>
+    </details>
+
+    <hr>
+
+    <h2>See your photos</h2>
+    <div class="actions">
+      <button type="button" class="primary" id="choosePhotoBtn">Choose a photo</button>
+      <button type="button" class="secondary" id="sampleBtn">Try sample scene</button>
+    </div>
+    <input id="fileInput" type="file" accept="image/*" class="sr-only">
+    <p id="photoStatus" class="status muted" role="status"></p>
+
+    <div id="photoStage" hidden>
+      <div class="segmented" role="group" aria-label="Comparison layout">
+        <button type="button" id="modeSideBtn" aria-pressed="true">Side-by-side</button>
+        <button type="button" id="modeSplitBtn" aria-pressed="false">Drag to compare</button>
+      </div>
+
+      <div id="sideView" class="pair">
+        <div>
+          <canvas id="originalCanvas" width="1" height="1"></canvas>
+          <p class="cap">Original</p>
+        </div>
+        <div>
+          <canvas id="simCanvas" width="1" height="1"></canvas>
+          <p class="cap">Estimated vision</p>
+        </div>
+      </div>
+
+      <div id="splitView" class="split-wrap" hidden>
+        <canvas id="splitCanvas" width="1" height="1" aria-label="Draggable before and after comparison"></canvas>
+        <label class="split-slider" for="splitRange">
+          <span class="sr-only">Split comparison position</span>
+          <input id="splitRange" type="range" min="0" max="100" value="50">
+        </label>
+      </div>
+
+      <div class="actions" style="margin-top:14px;">
+        <button type="button" class="primary" id="sharePhotoBtn" disabled>Share comparison photo</button>
+      </div>
+      <div class="actions">
+        <button type="button" id="clearPhotoBtn">Clear photo</button>
+        <button type="button" id="resetBtn">Start over</button>
+      </div>
+
+      <div id="fallbackBox" class="fallback-box" hidden>
+        <p style="margin-bottom:4px;"><strong>Save or text image:</strong> Press and hold the image below to save or share.</p>
+        <img id="fallbackImg" alt="Side-by-side comparison preview">
+      </div>
+    </div>
+
+    <div id="emptyResetWrap" class="actions">
+      <button type="button" id="resetEmptyBtn">Start over</button>
+    </div>
+
+    <small style="display:block;margin-top:12px;">Photos stay on your device, are never uploaded, and are not saved by this page. Profile settings are saved locally on this device when available.</small>
+  </section>
+
+  <p class="muted" style="font-size:13px;line-height:1.45;">
+    <strong>About this preview:</strong> This tool estimates which color differences compress for you based on your choices—not a medical test, diagnosis, or exact recreation of how colors look inside your head. Screen brightness, Night Shift/True Tone, Vivid mode, and color adaptation affect results. Only a clinical eye exam (such as an anomaloscope) can diagnose color vision type or severity.
+  </p>
+</main>
+
+<script>
+'use strict';
+
+const $ = id => document.getElementById(id);
+const clamp = x => x < 0 ? 0 : x > 1 ? 1 : x;
+
+// Precomputed sRGB <-> linear sRGB LUTs
+const LIN_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  const x = i / 255;
+  LIN_LUT[i] = x <= 0.04045 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4);
+}
+const GAM_SIZE = 4096;
+const GAM_LUT = new Uint8Array(GAM_SIZE + 1);
+for (let i = 0; i <= GAM_SIZE; i++) {
+  const x = i / GAM_SIZE;
+  const g = x <= 0.0031308 ? 12.92 * x : 1.055 * Math.pow(x, 1 / 2.4) - 0.055;
+  GAM_LUT[i] = Math.round(clamp(g) * 255);
+}
+function hexToLin(h) {
+  return [
+    LIN_LUT[parseInt(h.slice(0, 2), 16)],
+    LIN_LUT[parseInt(h.slice(2, 4), 16)],
+    LIN_LUT[parseInt(h.slice(4, 6), 16)]
+  ];
+}
+function linToCss(c) {
+  const r = GAM_LUT[Math.round(clamp(c[0]) * GAM_SIZE)];
+  const g = GAM_LUT[Math.round(clamp(c[1]) * GAM_SIZE)];
+  const b = GAM_LUT[Math.round(clamp(c[2]) * GAM_SIZE)];
+  return `rgb(${r},${g},${b})`;
+}
+
+// Verified Machado, Oliveira & Fernandes (2009) Table 1 matrices (severity 0.0 .. 1.0)
+const ID_M = [1, 0, 0, 0, 1, 0, 0, 0, 1];
+const MACHADO = {
+  p: [
+    ID_M,
+    [0.856167, 0.182038, -0.038205, 0.029342, 0.955115, 0.015544, -0.002880, -0.001563, 1.004443],
+    [0.734766, 0.334872, -0.069637, 0.051840, 0.919198, 0.028963, -0.004928, -0.004209, 1.009137],
+    [0.630323, 0.465641, -0.095964, 0.069181, 0.890046, 0.040773, -0.006308, -0.007724, 1.014032],
+    [0.539009, 0.579343, -0.118352, 0.082546, 0.866121, 0.051332, -0.007136, -0.011959, 1.019095],
+    [0.458064, 0.679578, -0.137642, 0.092785, 0.846313, 0.060902, -0.007494, -0.016807, 1.024301],
+    [0.385450, 0.769005, -0.154455, 0.100526, 0.829802, 0.069673, -0.007442, -0.022190, 1.029632],
+    [0.319627, 0.849633, -0.169261, 0.106241, 0.815969, 0.077790, -0.007025, -0.028051, 1.035076],
+    [0.259411, 0.923008, -0.182420, 0.110296, 0.804340, 0.085364, -0.006276, -0.034346, 1.040622],
+    [0.203876, 0.990338, -0.194214, 0.112975, 0.794542, 0.092483, -0.005222, -0.041043, 1.046265],
+    [0.152286, 1.052583, -0.204868, 0.114503, 0.786281, 0.099216, -0.003882, -0.048116, 1.051998]
+  ],
+  d: [
+    ID_M,
+    [0.866435, 0.177704, -0.044139, 0.049567, 0.939063, 0.011370, -0.003453, 0.007233, 0.996220],
+    [0.760729, 0.319078, -0.079807, 0.090568, 0.889315, 0.020117, -0.006027, 0.013325, 0.992702],
+    [0.675425, 0.433850, -0.109275, 0.125303, 0.847755, 0.026942, -0.007950, 0.018572, 0.989378],
+    [0.605511, 0.528560, -0.134071, 0.155318, 0.812366, 0.032316, -0.009376, 0.023176, 0.986200],
+    [0.547494, 0.607765, -0.155259, 0.181692, 0.781742, 0.036566, -0.010410, 0.027275, 0.983136],
+    [0.498864, 0.674741, -0.173604, 0.205199, 0.754872, 0.039929, -0.011131, 0.030969, 0.980162],
+    [0.457771, 0.731899, -0.189670, 0.226409, 0.731012, 0.042579, -0.011595, 0.034333, 0.977261],
+    [0.422823, 0.781057, -0.203881, 0.245752, 0.709602, 0.044646, -0.011843, 0.037423, 0.974421],
+    [0.392952, 0.823610, -0.216562, 0.263559, 0.690210, 0.046232, -0.011910, 0.040281, 0.971630],
+    [0.367322, 0.860646, -0.227968, 0.280085, 0.672501, 0.047413, -0.011820, 0.042940, 0.968881]
+  ]
+};
+
+function getMatrix(type, severity) {
+  const s = clamp(severity);
+  if (s <= 0.0001) return ID_M;
+  const table = type === 'p' ? MACHADO.p : MACHADO.d;
+  const scaled = s * 10;
+  const lo = Math.min(9, Math.floor(scaled));
+  const hi = Math.min(10, lo + 1);
+  const f = scaled - lo;
+  if (f === 0) return table[lo];
+  const A = table[lo], B = table[hi];
+  const out = new Array(9);
+  for (let i = 0; i < 9; i++) out[i] = A[i] + (B[i] - A[i]) * f;
+  return out;
+}
+
+function simLin(c, type, severity) {
+  const M = getMatrix(type, severity);
+  return [
+    clamp(M[0] * c[0] + M[1] * c[1] + M[2] * c[2]),
+    clamp(M[3] * c[0] + M[4] * c[1] + M[5] * c[2]),
+    clamp(M[6] * c[0] + M[7] * c[1] + M[8] * c[2])
+  ];
+}
+
+// 10-swatch top portrait strip
+const PORTRAIT_HEX = ['dc2626', 'f27405', 'f7be38', '459e35', '8c6d3b', '177e71', '2563cc', '7c3aed', 'e85ca3', '8b8f94'];
+const PORTRAIT_LIN = PORTRAIT_HEX.map(hexToLin);
+
+// Curated 2x3 palettes targeting protan vs deutan splits (red darkening, pink/gray, teal neutral, yellow/lime, blue/purple)
+const TYPE_PALETTES = [
+  ['8a6b3e', '4a9a36', '2764c9', 'e964a4', 'f27b05', '177a6b'],
+  ['d9262e', '3d3733', '2a8b7c', 'e67ca8', '88b836', '6c42b8'],
+  ['c9332b', '578e42', '3267c4', 'cf5f8f', 'd99528', '3a9494'],
+  ['b8252a', '4c4a46', '389c94', 'e88bb4', '98b83a', '7a44b5'],
+  ['e0312d', '667f3d', '295ec2', 'd86ea0', 'e3b932', '247a73'],
+  ['cc2b34', '546b3e', '3964b8', 'e378a6', '7ca83e', '5c44ad'],
+  ['d42828', '46433e', '2d8a82', 'df6aa0', 'a3b53c', '6f45ba'] // Tie-breaker palette
+];
+
+const STRENGTH_PALETTES = [
+  ['d9262e', 'f07c14', '469c38', '1b7d72', '763ec9', 'e663a2'],
+  ['cc2b34', 'e3b634', '548f42', '2d8c84', '2c62c9', 'd86b9c'],
+  ['e0312d', '8bb538', '85683d', '389c94', '6e44b8', 'e88bb4'],
+  ['c9332b', 'f28e26', '3b8c47', '24786e', '4f59bf', 'df5f9a']
+];
+
+const STORAGE_KEY = 'see-v4';
+const HOST_KEY = 'see-v4-host';
+const NAME_KEY = 'see-v4-name';
+const STEP_LEVELS = [0.80, 0.50, 0.25];
+
+// App State
+let active = { t: 'd', s: 0.50 };
+let measured = null; // { t, s, kind: 'normal'|'cvd', ambiguous: bool }
+let manual = false;
+let viewingShared = false;
+let sharedOwnerName = '';
+
+// Test state
+let testState = null;
+let undoStack = [];
+
+// Photo & export state
+let hasPhoto = false;
+let photoToken = 0;
+let exportToken = 0;
+let renderFrame = 0;
+let viewMode = 'side';
+let srcLinear = null;
+let srcW = 0, srcH = 0;
+let cachedExportFile = null;
+let cachedExportUrl = null;
+let exportTimer = null;
+let resetArmed = false;
+let resetArmTimer = null;
+
+function showScreen(id) {
+  for (const s of ['home', 'test', 'result']) $(s).hidden = s !== id;
+  window.scrollTo(0, 0);
+}
+
+function clearUrlParams() {
+  if (location.search || location.hash) {
+    try {
+      window.history.replaceState(null, '', location.pathname);
+    } catch (e) {}
+  }
+}
+
+function sanitizeName(str) {
+  return String(str || '').replace(/[^a-zA-Z0-9 .'-]/g, '').trim().slice(0, 24);
+}
+
+function isLiveHttpHost() {
+  return (location.protocol === 'https:' || location.protocol === 'http:') &&
+    !/^(localhost|127\.0\.0\.1)$/i.test(location.hostname) &&
+    !/googleusercontent|webcontainer|stackblitz|sandbox/i.test(location.hostname);
+}
+
+function renderGrid(el, hexList, type, severity) {
+  el.innerHTML = '';
+  for (let i = 0; i < hexList.length; i++) {
+    const div = document.createElement('div');
+    div.className = 'tile';
+    const lin = hexToLin(hexList[i]);
+    const col = type ? simLin(lin, type, severity) : lin;
+    div.style.background = linToCss(col);
+    el.appendChild(div);
+  }
+}
+
+function renderPortraitStrips() {
+  const oEl = $('stripOrig'), sEl = $('stripSim');
+  oEl.innerHTML = '';
+  sEl.innerHTML = '';
+  for (let i = 0; i < PORTRAIT_LIN.length; i++) {
+    const a = document.createElement('div');
+    a.className = 'strip-tile';
+    a.style.background = linToCss(PORTRAIT_LIN[i]);
+    oEl.appendChild(a);
+
+    const b = document.createElement('div');
+    b.className = 'strip-tile';
+    b.style.background = linToCss(simLin(PORTRAIT_LIN[i], active.t, active.s));
+    sEl.appendChild(b);
+  }
+}
+
+// --- 10-ROUND MATCHER LOGIC ---
+function startMatching() {
+  clearUrlParams();
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  undoStack = [];
+  testState = {
+    phase: 'type',       // 'type' | 'strength'
+    typeIdx: 0,          // 0..5 (6 main rounds) + optional 6 (tie-breaker)
+    totalTypeRounds: 6,
+    stepIdx: 0,          // index into STEP_LEVELS [0.80, 0.50, 0.25]
+    votesP: 0,
+    votesD: 0,
+    sameCount: 0,
+    flip: Math.random() < 0.5,
+    winType: 'd',
+    ambiguousType: false,
+    strIdx: 0,           // 0..3 (4 strength rounds)
+    lo: 0.0,
+    hi: 1.0,
+    curS: 0.55
+  };
+  showScreen('test');
+  renderTestStep();
+}
+
+function pushUndo() {
+  undoStack.push(JSON.parse(JSON.stringify(testState)));
+}
+
+function renderTestStep() {
+  const st = testState;
+  const totalRounds = st.totalTypeRounds + 4;
+  const done = st.phase === 'type' ? st.typeIdx : (st.totalTypeRounds + st.strIdx);
+
+  $('progress').max = totalRounds;
+  $('progress').value = done;
+  $('roundMeta').textContent = `Round ${Math.min(done + 1, totalRounds)} of ${totalRounds}`;
+  $('undoBtn').disabled = undoStack.length === 0;
+  $('finishEarlyBtn').hidden = !(st.phase === 'strength' || (st.votesP + st.votesD) >= 4);
+
+  if (st.phase === 'type') {
+    const pal = TYPE_PALETTES[Math.min(st.typeIdx, TYPE_PALETTES.length - 1)];
+    const lvl = STEP_LEVELS[st.stepIdx];
+    $('phaseType').hidden = false;
+    $('phaseStrength').hidden = true;
+    $('testHeading').textContent = 'Which set looks more like Original?';
+    $('testSub').textContent = st.stepIdx > 0
+      ? `Comparing at softer strength (${Math.round(lvl * 100)}%) so subtle differences stand out.`
+      : 'Pick the 6-color set that feels closer to Original.';
+
+    renderGrid($('gridOrig'), pal, null, 0);
+    const typeA = st.flip ? 'p' : 'd';
+    const typeB = st.flip ? 'd' : 'p';
+    renderGrid($('gridA'), pal, typeA, lvl);
+    renderGrid($('gridB'), pal, typeB, lvl);
+  } else {
+    const pal = STRENGTH_PALETTES[Math.min(st.strIdx, STRENGTH_PALETTES.length - 1)];
+    $('phaseType').hidden = true;
+    $('phaseStrength').hidden = false;
+    $('testHeading').textContent = 'Do these two sets still look almost identical?';
+    $('testSub').textContent = 'Dialing in strength—don\'t overthink tiny screen glare; judge overall match.';
+
+    renderGrid($('gridOrig'), pal, null, 0);
+    renderGrid($('gridMatch'), pal, st.winType, st.curS);
+  }
+}
+
+function advanceAfterTypeRound() {
+  const st = testState;
+  st.typeIdx++;
+  if (st.typeIdx < st.totalTypeRounds) {
+    st.flip = Math.random() < 0.5;
+    renderTestStep();
+    return;
+  }
+  // Automatic 1-round tie-breaker if close and we have votes
+  if (st.totalTypeRounds === 6 && Math.abs(st.votesP - st.votesD) <= 1 && (st.votesP + st.votesD) > 0) {
+    st.totalTypeRounds = 7;
+    st.flip = Math.random() < 0.5;
+    renderTestStep();
+    return;
+  }
+  enterStrengthPhase();
+}
+
+function enterStrengthPhase() {
+  const st = testState;
+  const totalVotes = st.votesP + st.votesD;
+  st.winType = st.votesP > st.votesD ? 'p' : 'd';
+  st.ambiguousType = totalVotes === 0 || Math.abs(st.votesP - st.votesD) < 2;
+  st.phase = 'strength';
+  st.strIdx = 0;
+  st.lo = 0.0;
+  st.hi = st.stepIdx === 2 ? 0.55 : (st.stepIdx === 1 ? 0.85 : 1.0);
+  st.curS = st.stepIdx === 2 ? 0.25 : (st.stepIdx === 1 ? 0.45 : 0.60);
+  renderTestStep();
+}
+
+function completeMatching(kindOverride) {
+  const st = testState;
+  if (kindOverride === 'normal') {
+    measured = { t: 'd', s: 0, kind: 'normal', ambiguous: false };
+    active = { t: 'd', s: 0 };
+  } else {
+    const t = st.phase === 'strength' ? st.winType : (st.votesP > st.votesD ? 'p' : 'd');
+    const totalVotes = st.votesP + st.votesD;
+    const amb = totalVotes === 0 || Math.abs(st.votesP - st.votesD) < 2;
+    let s;
+    if (st.phase === 'strength') {
+      // Lock near the highest strength that still looked almost identical
+      s = Math.round(((st.lo * 0.65 + st.hi * 0.35)) * 20) / 20;
+    } else {
+      s = STEP_LEVELS[st.stepIdx] * 0.75;
+    }
+    s = clamp(Math.round(s * 20) / 20);
+    if (s < 0.10) {
+      measured = { t: 'd', s: 0, kind: 'normal', ambiguous: false };
+      active = { t: 'd', s: 0 };
+    } else {
+      measured = { t, s, kind: 'cvd', ambiguous: amb };
+      active = { t, s };
+    }
+  }
+  manual = false;
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  clearUrlParams();
+  saveState();
+  showScreen('result');
+  updateUI();
+}
+
+// Phase 1 button handlers
+$('pickA').onclick = () => {
+  pushUndo();
+  const picked = testState.flip ? 'p' : 'd';
+  if (picked === 'p') testState.votesP++; else testState.votesD++;
+  advanceAfterTypeRound();
+};
+$('pickB').onclick = () => {
+  pushUndo();
+  const picked = testState.flip ? 'd' : 'p';
+  if (picked === 'p') testState.votesP++; else testState.votesD++;
+  advanceAfterTypeRound();
+};
+$('pickSame').onclick = () => {
+  pushUndo();
+  testState.sameCount++;
+  advanceAfterTypeRound();
+};
+$('pickDiff').onclick = () => {
+  pushUndo();
+  // Step comparison strength down without consuming a type-voting round
+  if (testState.stepIdx < STEP_LEVELS.length - 1) {
+    testState.stepIdx++;
+    testState.flip = Math.random() < 0.5;
+    renderTestStep();
+  } else {
+    // Even at 25%, both still look clearly different -> typical color vision
+    completeMatching('normal');
+  }
+};
+
+// Phase 2 button handlers
+$('pickIdentical').onclick = () => {
+  pushUndo();
+  testState.lo = testState.curS;
+  testState.strIdx++;
+  if (testState.strIdx >= 4) {
+    completeMatching('cvd');
+    return;
+  }
+  testState.curS = clamp((testState.lo + testState.hi) / 2);
+  renderTestStep();
+};
+$('pickChanged').onclick = () => {
+  pushUndo();
+  testState.hi = testState.curS;
+  testState.strIdx++;
+  if (testState.strIdx >= 4) {
+    completeMatching('cvd');
+    return;
+  }
+  testState.curS = clamp((testState.lo + testState.hi) / 2);
+  renderTestStep();
+};
+
+$('undoBtn').onclick = () => {
+  if (!undoStack.length) return;
+  testState = undoStack.pop();
+  renderTestStep();
+};
+$('finishEarlyBtn').onclick = () => completeMatching('cvd');
+$('cancelTestBtn').onclick = () => {
+  showScreen(measured || manual ? 'result' : 'home');
+  if (measured || manual) updateUI();
+};
+
+// --- PROFILE TEXT, STORAGE & TEXT SHARING ---
+function strengthWord(s) {
+  const pct = Math.round(s * 100);
+  if (pct < 12) return 'minimal';
+  if (pct < 40) return 'mild';
+  if (pct < 75) return 'moderate';
+  return 'strong';
+}
+
+function profileShortLabel() {
+  const pct = Math.round(active.s * 100);
+  if (pct === 0) return 'Typical / minimal shift (0%)';
+  const name = active.t === 'p' ? 'Red-weak (protan)' : 'Green-weak (deutan)';
+  return `${name} · ${pct}%`;
+}
+
+function saveState() {
+  if (viewingShared) return;
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ active, measured, manual }));
+  } catch (e) {}
+}
+
+function buildShareUrl() {
+  let base = '';
+  if (isLiveHttpHost()) {
+    base = `${location.origin}${location.pathname}`;
+  } else {
+    const custom = ($('hostedUrlInput').value || '').trim();
+    if (/^https?:\/\/[^ ]+/i.test(custom)) {
+      base = custom.split('?')[0].split('#')[0];
+    }
+  }
+  if (!base) return '';
+  const params = new URLSearchParams();
+  params.set('t', active.t);
+  params.set('s', String(Math.round(active.s * 100)));
+  const nm = sanitizeName($('senderName').value);
+  if (nm) params.set('n', nm);
+  return `${base}?${params.toString()}`;
+}
+
+function updateShareText() {
+  const live = isLiveHttpHost();
+  $('localHostWarn').hidden = live;
+  const url = buildShareUrl();
+  const nm = sanitizeName($('senderName').value);
+  const intro = nm
+    ? `Here's a quick preview of how colors look to me (${nm})—drag the slider or test your own photo:`
+    : `Here's a quick preview of how colors look to me—drag the slider or test your own photo:`;
+  if (url) {
+    $('smsPreview').value = `${intro}\n${url}`;
+    $('nativeShareLinkBtn').disabled = false;
+    $('openSmsBtn').disabled = false;
+    $('copySmsBtn').disabled = false;
+  } else {
+    $('smsPreview').value = `${intro}\n[Paste your hosted https:// link above to generate a clickable URL]`;
+    $('nativeShareLinkBtn').disabled = true;
+    $('openSmsBtn').disabled = true;
+    $('copySmsBtn').disabled = true;
+  }
+}
+
+function updateUI() {
+  const pct = Math.round(active.s * 100);
+  $('typeSelect').value = active.t;
+  $('strengthRange').value = pct;
+  $('strengthLabel').value = pct + '%';
+
+  if (viewingShared) {
+    $('profileText').textContent = sharedOwnerName
+      ? `${sharedOwnerName}'s color preview: ${profileShortLabel()}.`
+      : `Shared preview: ${profileShortLabel()}.`;
+  } else if (manual) {
+    $('profileText').textContent = `Manual preview: ${profileShortLabel()} (not a measured result).`;
+  } else if (measured) {
+    if (measured.kind === 'normal' || pct === 0) {
+      $('profileText').textContent = 'Close to typical color vision (0%).';
+    } else {
+      const name = active.t === 'p' ? 'red-weak (protan)' : 'green-weak (deutan)';
+      $('profileText').textContent = measured.ambiguous
+        ? `Tentative match: ${strengthWord(active.s)} ${name} (${pct}%). Type was close—feel free to compare red-weak vs. green-weak below.`
+        : `Estimated match: ${strengthWord(active.s)} ${name} (${pct}%).`;
+    }
+  } else {
+    $('profileText').textContent = `Previewing ${profileShortLabel()}.`;
+  }
+
+  $('sanityNote').hidden = pct === 0;
+  $('restoreBtn').disabled = !measured;
+  renderPortraitStrips();
+  updateShareText();
+
+  cancelAnimationFrame(renderFrame);
+  renderFrame = requestAnimationFrame(renderPhoto);
+}
+
+// --- 60FPS LUT PHOTO RENDERING & DRAGGABLE SPLIT ---
+function renderPhoto() {
+  if (!hasPhoto || !srcLinear) return;
+  const orig = $('originalCanvas'), sim = $('simCanvas');
+  if (sim.width !== srcW || sim.height !== srcH) {
+    sim.width = srcW;
+    sim.height = srcH;
+  }
+  const g = sim.getContext('2d', { colorSpace: 'srgb' });
+
+  if (active.s <= 0.001) {
+    g.drawImage(orig, 0, 0);
+  } else {
+    const M = getMatrix(active.t, active.s);
+    const m0 = M[0], m1 = M[1], m2 = M[2];
+    const m3 = M[3], m4 = M[4], m5 = M[5];
+    const m6 = M[6], m7 = M[7], m8 = M[8];
+    const out = g.createImageData(srcW, srcH);
+    const d = out.data;
+    const n = srcW * srcH;
+    for (let p = 0, si = 0, di = 0; p < n; p++, si += 3, di += 4) {
+      const r = srcLinear[si], gr = srcLinear[si + 1], b = srcLinear[si + 2];
+      const sr = m0 * r + m1 * gr + m2 * b;
+      const sg = m3 * r + m4 * gr + m5 * b;
+      const sb = m6 * r + m7 * gr + m8 * b;
+      d[di]     = GAM_LUT[sr <= 0 ? 0 : sr >= 1 ? GAM_SIZE : (sr * GAM_SIZE + 0.5) | 0];
+      d[di + 1] = GAM_LUT[sg <= 0 ? 0 : sg >= 1 ? GAM_SIZE : (sg * GAM_SIZE + 0.5) | 0];
+      d[di + 2] = GAM_LUT[sb <= 0 ? 0 : sb >= 1 ? GAM_SIZE : (sb * GAM_SIZE + 0.5) | 0];
+      d[di + 3] = 255;
+    }
+    g.putImageData(out, 0, 0);
+  }
+
+  if (viewMode === 'split') drawSplitCanvas();
+  scheduleExportCache();
+}
+
+function drawSplitCanvas() {
+  if (!hasPhoto) return;
+  const orig = $('originalCanvas'), sim = $('simCanvas'), sc = $('splitCanvas');
+  if (sc.width !== srcW || sc.height !== srcH) {
+    sc.width = srcW;
+    sc.height = srcH;
+  }
+  const g = sc.getContext('2d', { colorSpace: 'srgb' });
+  const splitX = Math.round((Number($('splitRange').value) / 100) * srcW);
+
+  g.drawImage(sim, 0, 0);
+  if (splitX > 0) {
+    g.save();
+    g.beginPath();
+    g.rect(0, 0, splitX, srcH);
+    g.clip();
+    g.drawImage(orig, 0, 0);
+    g.restore();
+  }
+
+  g.fillStyle = '#ffffff';
+  g.fillRect(Math.max(0, splitX - 2), 0, 4, srcH);
+  g.strokeStyle = 'rgba(0,0,0,0.35)';
+  g.lineWidth = 1;
+  g.strokeRect(Math.max(0, splitX - 2), 0, 4, srcH);
+
+  // Center drag handle circle
+  g.beginPath();
+  g.arc(splitX, Math.round(srcH / 2), Math.max(12, Math.round(srcW / 42)), 0, Math.PI * 2);
+  g.fillStyle = '#ffffff';
+  g.fill();
+  g.strokeStyle = '#203e50';
+  g.lineWidth = 2;
+  g.stroke();
+
+  if (srcW >= 240) {
+    const fs = Math.max(13, Math.round(srcW / 32));
+    g.font = `600 ${fs}px system-ui, -apple-system, sans-serif`;
+    const drawPill = (text, x, alignRight) => {
+      const pad = 8, tw = g.measureText(text).width;
+      const rx = alignRight ? x - tw - pad * 2 : x;
+      g.fillStyle = 'rgba(20, 30, 36, 0.72)';
+      g.fillRect(rx, 10, tw + pad * 2, fs + 12);
+      g.fillStyle = '#ffffff';
+      g.fillText(text, rx + pad, 10 + fs + 1);
+    };
+    drawPill('Original', 10, false);
+    drawPill('Estimated vision', srcW - 10, true);
+  }
+}
+
+// Direct pointer/touch drag on split canvas
+(function setupSplitDrag() {
+  const sc = $('splitCanvas');
+  let dragging = false;
+  const updateFromClientX = clientX => {
+    const rect = sc.getBoundingClientRect();
+    if (!rect.width) return;
+    const pct = Math.round(clamp((clientX - rect.left) / rect.width) * 100);
+    $('splitRange').value = pct;
+    drawSplitCanvas();
+  };
+  sc.addEventListener('pointerdown', e => {
+    if (!hasPhoto || viewMode !== 'split') return;
+    dragging = true;
+    try { sc.setPointerCapture(e.pointerId); } catch (err) {}
+    updateFromClientX(e.clientX);
+  });
+  sc.addEventListener('pointermove', e => {
+    if (!dragging) return;
+    updateFromClientX(e.clientX);
+  });
+  const endDrag = e => {
+    if (!dragging) return;
+    dragging = false;
+    try { sc.releasePointerCapture(e.pointerId); } catch (err) {}
+  };
+  sc.addEventListener('pointerup', endDrag);
+  sc.addEventListener('pointercancel', endDrag);
+})();
+
+function setPhotoReady(canvasEl, msg) {
+  srcW = canvasEl.width;
+  srcH = canvasEl.height;
+  const ctx = canvasEl.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+  const raw = ctx.getImageData(0, 0, srcW, srcH).data;
+  srcLinear = new Float32Array(srcW * srcH * 3);
+  for (let i = 0, j = 0; i < raw.length; i += 4, j += 3) {
+    srcLinear[j]     = LIN_LUT[raw[i]];
+    srcLinear[j + 1] = LIN_LUT[raw[i + 1]];
+    srcLinear[j + 2] = LIN_LUT[raw[i + 2]];
+  }
+  hasPhoto = true;
+  $('photoStage').hidden = false;
+  $('emptyResetWrap').hidden = true;
+  $('fallbackBox').hidden = true;
+  $('sharePhotoBtn').disabled = false;
+  $('photoStatus').textContent = msg;
+  renderPhoto();
+}
+
+// Readable mobile-friendly procedural sample scene (600x420)
+function loadSampleScene() {
+  photoToken++;
+  const a = $('originalCanvas');
+  a.width = 600;
+  a.height = 420;
+  const g = a.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+
+  g.fillStyle = '#f3f2ed';
+  g.fillRect(0, 0, 600, 420);
+
+  // Panel 1: Traffic signals
+  g.fillStyle = '#23282c';
+  g.fillRect(18, 18, 100, 232);
+  [['#e62929', 64], ['#f2c42c', 134], ['#2ab859', 204]].forEach(([col, cy]) => {
+    g.beginPath(); g.arc(68, cy, 27, 0, Math.PI * 2);
+    g.fillStyle = col; g.fill();
+  });
+  g.fillStyle = '#1e2930';
+  g.font = '700 22px system-ui, sans-serif';
+  g.fillText('Signals', 30, 278, 96);
+
+  // Panel 2: Red fruit in green leaves
+  g.fillStyle = '#2f6d3a';
+  g.fillRect(134, 18, 212, 232);
+  [
+    [164, 58, 34, '#3d8b46'], [228, 72, 38, '#2b6635'], [304, 62, 34, '#4c9a45'],
+    [180, 144, 40, '#3a8441'], [262, 152, 42, '#2d7038'], [318, 140, 32, '#53a348'],
+    [172, 212, 34, '#499442'], [250, 216, 38, '#33793e'], [312, 210, 34, '#3e8d44']
+  ].forEach(([x, y, r, col]) => {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+  });
+  [[192, 92, 20], [282, 104, 22], [224, 180, 21], [306, 188, 18]].forEach(([x, y, r]) => {
+    g.beginPath(); g.arc(x, y, r, 0, Math.PI * 2); g.fillStyle = '#d62828'; g.fill();
+    g.beginPath(); g.arc(x - 6, y - 6, 5, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.28)'; g.fill();
+  });
+  g.fillStyle = '#1e2930';
+  g.fillText('Fruit / Leaves', 166, 278, 180);
+
+  // Panel 3: Game & chart dots
+  g.fillStyle = '#1f262b';
+  g.fillRect(362, 18, 220, 232);
+  [
+    ['#f2d63b', 404, 64], ['#94c93d', 472, 64], ['#2fa34b', 540, 64],
+    ['#d92b32', 404, 134], ['#7a5230', 472, 134], ['#d97828', 540, 134],
+    ['#3064d4', 404, 204], ['#7b43b8', 472, 204], ['#cf3890', 540, 204]
+  ].forEach(([col, x, y]) => {
+    g.beginPath(); g.arc(x, y, 25, 0, Math.PI * 2); g.fillStyle = col; g.fill();
+    g.beginPath(); g.arc(x - 7, y - 7, 6, 0, Math.PI * 2); g.fillStyle = 'rgba(255,255,255,0.32)'; g.fill();
+  });
+  g.fillStyle = '#1e2930';
+  g.fillText('Game Dots', 416, 278, 180);
+
+  // Bottom confusion pairs
+  const pairs = [
+    ['#d62828', '#3c3b37', 'Red/Dark'],
+    ['#e0c636', '#8ec23a', 'Yel/Lime'],
+    ['#3b9c96', '#9a9b99', 'Teal/Gray'],
+    ['#3162cc', '#b83c92', 'Blu/Pink']
+  ];
+  pairs.forEach(([c1, c2, lbl], idx) => {
+    const x = 18 + idx * 144;
+    g.fillStyle = c1; g.fillRect(x, 304, 64, 72);
+    g.fillStyle = c2; g.fillRect(x + 66, 304, 64, 72);
+    g.fillStyle = '#1e2930';
+    g.font = '700 20px system-ui, sans-serif';
+    g.fillText(lbl, x + 6, 404, 124);
+  });
+
+  setPhotoReady(a, 'Sample scene loaded. Drag the split slider or upload your own photo.');
+}
+
+// --- EXPORT & SHARING ---
+function buildExportCanvas() {
+  const a = $('originalCanvas'), b = $('simCanvas');
+  const gutter = 12, padX = 12, headerH = 44, footerH = 44;
+  const panelW = Math.max(260, a.width);
+  const panelH = Math.round(a.height * (panelW / a.width));
+
+  const c = document.createElement('canvas');
+  c.width = padX * 2 + panelW * 2 + gutter;
+  c.height = headerH + panelH + footerH;
+  const g = c.getContext('2d', { colorSpace: 'srgb' });
+
+  g.fillStyle = '#ffffff';
+  g.fillRect(0, 0, c.width, c.height);
+
+  const leftX = padX;
+  const rightX = padX + panelW + gutter;
+  g.drawImage(a, leftX, headerH, panelW, panelH);
+  g.drawImage(b, rightX, headerH, panelW, panelH);
+
+  g.fillStyle = '#1e2930';
+  const hFont = Math.max(13, Math.min(20, Math.round(panelW / 18)));
+  g.font = `600 ${hFont}px system-ui, -apple-system, sans-serif`;
+  g.fillText('Original', leftX, 29, panelW);
+  g.fillText('Estimated vision', rightX, 29, panelW);
+
+  let tag = '';
+  if (manual) tag = ' (manual preview)';
+  else if (measured && measured.ambiguous) tag = ' (tentative)';
+
+  g.fillStyle = '#52616a';
+  const fFont = Math.max(11, Math.min(15, Math.round(c.width / 46)));
+  g.font = `500 ${fFont}px system-ui, -apple-system, sans-serif`;
+  g.fillText(`See What I See · ${profileShortLabel()}${tag} · Approximate simulation`, leftX, c.height - 16, c.width - padX * 2);
+
+  return c;
+}
+
+function clearCachedExport() {
+  cachedExportFile = null;
+  if (cachedExportUrl) {
+    URL.revokeObjectURL(cachedExportUrl);
+    cachedExportUrl = null;
+  }
+  $('fallbackBox').hidden = true;
+  $('fallbackImg').removeAttribute('src');
+}
+
+function scheduleExportCache() {
+  clearTimeout(exportTimer);
+  clearCachedExport();
+  if (!hasPhoto) return;
+  const pTok = photoToken;
+  const eTok = ++exportToken;
+  exportTimer = setTimeout(() => {
+    if (pTok !== photoToken || !hasPhoto) return;
+    const c = buildExportCanvas();
+    c.toBlob(blob => {
+      if (!blob || pTok !== photoToken || eTok !== exportToken || !hasPhoto) return;
+      cachedExportFile = new File([blob], 'see-what-i-see.png', { type: 'image/png' });
+      cachedExportUrl = URL.createObjectURL(blob);
+    }, 'image/png');
+  }, 220);
+}
+
+async function shareOrDownloadPhoto(file, blobUrl, tok) {
+  if (tok !== photoToken || !hasPhoto) return;
+  try {
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({ files: [file], title: 'See What I See' });
+      if (tok === photoToken) $('photoStatus').textContent = 'Comparison shared.';
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  try {
+    const link = document.createElement('a');
+    link.href = blobUrl;
+    link.download = file.name;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+  } catch (e) {}
+  if (tok === photoToken) {
+    $('fallbackImg').src = blobUrl;
+    $('fallbackBox').hidden = false;
+    $('photoStatus').textContent = 'Comparison ready. Download started, or press and hold the image below to save or text.';
+  }
+}
+
+$('sharePhotoBtn').onclick = () => {
+  if (!hasPhoto) return;
+  const tok = photoToken;
+  if (cachedExportFile && cachedExportUrl) {
+    shareOrDownloadPhoto(cachedExportFile, cachedExportUrl, tok);
+    return;
+  }
+  $('sharePhotoBtn').disabled = true;
+  $('photoStatus').textContent = 'Preparing image…';
+  const c = buildExportCanvas();
+  c.toBlob(blob => {
+    $('sharePhotoBtn').disabled = !hasPhoto;
+    if (!blob || tok !== photoToken || !hasPhoto) return;
+    clearCachedExport();
+    cachedExportFile = new File([blob], 'see-what-i-see.png', { type: 'image/png' });
+    cachedExportUrl = URL.createObjectURL(blob);
+    shareOrDownloadPhoto(cachedExportFile, cachedExportUrl, tok);
+  }, 'image/png');
+};
+
+// Share by text handlers
+$('toggleShareBtn').onclick = () => {
+  $('shareProfilePanel').hidden = !$('shareProfilePanel').hidden;
+  if (!$('shareProfilePanel').hidden) updateShareText();
+};
+$('senderName').oninput = () => {
+  try { localStorage.setItem(NAME_KEY, sanitizeName($('senderName').value)); } catch (e) {}
+  updateShareText();
+};
+$('hostedUrlInput').oninput = () => {
+  try { localStorage.setItem(HOST_KEY, ($('hostedUrlInput').value || '').trim()); } catch (e) {}
+  updateShareText();
+};
+$('nativeShareLinkBtn').onclick = async () => {
+  const url = buildShareUrl();
+  if (!url) return;
+  const nm = sanitizeName($('senderName').value);
+  const text = nm
+    ? `Here's a quick preview of how colors look to me (${nm})—drag the slider or test your own photo:`
+    : `Here's a quick preview of how colors look to me—drag the slider or test your own photo:`;
+  try {
+    if (navigator.share) {
+      await navigator.share({ title: 'See What I See', text, url });
+      $('shareLinkStatus').textContent = 'Link shared.';
+      return;
+    }
+  } catch (e) {
+    if (e && e.name === 'AbortError') return;
+  }
+  $('copySmsBtn').click();
+};
+$('openSmsBtn').onclick = () => {
+  const msg = $('smsPreview').value;
+  if (!buildShareUrl()) return;
+  const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  const sep = isIOS ? '&' : '?';
+  location.href = `sms:${sep}body=${encodeURIComponent(msg)}`;
+};
+$('copySmsBtn').onclick = async () => {
+  const msg = $('smsPreview').value;
+  if (!buildShareUrl()) return;
+  try {
+    await navigator.clipboard.writeText(msg);
+    $('shareLinkStatus').textContent = 'Copied! Paste it into Messages to text your friend.';
+  } catch (e) {
+    $('smsPreview').focus();
+    $('smsPreview').select();
+    $('shareLinkStatus').textContent = 'Text highlighted above—copy and paste it into Messages.';
+  }
+};
+
+// Photo picker, view mode, clear & inline two-tap reset
+$('choosePhotoBtn').onclick = () => $('fileInput').click();
+$('sampleBtn').onclick = loadSampleScene;
+
+$('fileInput').onchange = () => {
+  const f = $('fileInput').files[0];
+  if (!f) return;
+  const tok = ++photoToken;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  $('photoStatus').textContent = 'Opening photo…';
+  im.onload = () => {
+    URL.revokeObjectURL(url);
+    if (tok !== photoToken) return;
+    try {
+      const scale = Math.min(1, 1000 / Math.max(im.naturalWidth, im.naturalHeight));
+      const a = $('originalCanvas');
+      a.width = Math.max(1, Math.round(im.naturalWidth * scale));
+      a.height = Math.max(1, Math.round(im.naturalHeight * scale));
+      const ctx = a.getContext('2d', { colorSpace: 'srgb', willReadFrequently: true });
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, a.width, a.height);
+      ctx.drawImage(im, 0, 0, a.width, a.height);
+      setPhotoReady(a, 'Photo ready.');
+    } catch (e) {
+      $('photoStatus').textContent = 'Could not process this photo. Try a smaller JPEG or PNG.';
+    }
+  };
+  im.onerror = () => {
+    URL.revokeObjectURL(url);
+    if (tok === photoToken) {
+      $('photoStatus').textContent = 'Could not open this format. Try a JPEG or PNG.';
+    }
+  };
+  im.src = url;
+  $('fileInput').value = '';
+};
+
+function setViewMode(mode) {
+  viewMode = mode;
+  $('modeSideBtn').setAttribute('aria-pressed', String(mode === 'side'));
+  $('modeSplitBtn').setAttribute('aria-pressed', String(mode === 'split'));
+  $('sideView').hidden = mode !== 'side';
+  $('splitView').hidden = mode !== 'split';
+  if (mode === 'split' && hasPhoto) drawSplitCanvas();
+}
+$('modeSideBtn').onclick = () => setViewMode('side');
+$('modeSplitBtn').onclick = () => setViewMode('split');
+$('splitRange').oninput = () => { if (hasPhoto && viewMode === 'split') drawSplitCanvas(); };
+
+function clearPhoto() {
+  photoToken++;
+  exportToken++;
+  clearTimeout(exportTimer);
+  clearCachedExport();
+  hasPhoto = false;
+  srcLinear = null;
+  srcW = 0; srcH = 0;
+  for (const id of ['originalCanvas', 'simCanvas', 'splitCanvas']) {
+    $(id).width = 1;
+    $(id).height = 1;
+  }
+  $('photoStage').hidden = true;
+  $('emptyResetWrap').hidden = false;
+  $('sharePhotoBtn').disabled = true;
+  $('photoStatus').textContent = '';
+}
+$('clearPhotoBtn').onclick = () => { clearPhoto(); $('photoStatus').textContent = 'Photo cleared.'; };
+
+function disarmReset() {
+  resetArmed = false;
+  clearTimeout(resetArmTimer);
+  for (const id of ['resetBtn', 'resetEmptyBtn']) {
+    $(id).textContent = 'Start over';
+    $(id).classList.remove('danger');
+  }
+}
+
+function handleResetTap(btn) {
+  if (!resetArmed) {
+    resetArmed = true;
+    btn.textContent = 'Tap again to clear all';
+    btn.classList.add('danger');
+    clearTimeout(resetArmTimer);
+    resetArmTimer = setTimeout(disarmReset, 4000);
+    return;
+  }
+  disarmReset();
+  clearPhoto();
+  measured = null;
+  active = { t: 'd', s: 0.50 };
+  manual = false;
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  $('shareProfilePanel').hidden = true;
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+  clearUrlParams();
+  showScreen('home');
+}
+$('resetBtn').onclick = () => handleResetTap($('resetBtn'));
+$('resetEmptyBtn').onclick = () => handleResetTap($('resetEmptyBtn'));
+
+// Navigation & manual controls
+$('startBtn').onclick = startMatching;
+$('rematchBtn').onclick = startMatching;
+$('skipBtn').onclick = () => {
+  clearUrlParams();
+  manual = true;
+  viewingShared = false;
+  showScreen('result');
+  updateUI();
+};
+$('typeSelect').onchange = () => {
+  clearUrlParams();
+  active.t = $('typeSelect').value === 'p' ? 'p' : 'd';
+  manual = true;
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  updateUI();
+  saveState();
+};
+$('strengthRange').oninput = () => {
+  clearUrlParams();
+  active.s = clamp(Number($('strengthRange').value) / 100);
+  manual = true;
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  updateUI();
+  saveState();
+};
+$('restoreBtn').onclick = () => {
+  if (!measured) return;
+  clearUrlParams();
+  active = { t: measured.t, s: measured.s };
+  manual = false;
+  viewingShared = false;
+  sharedOwnerName = '';
+  $('sharedBanner').hidden = true;
+  updateUI();
+  saveState();
+};
+
+// --- STARTUP: restore saved name/host, check ?t=&s=&n= or #t=&s=&n=, else localStorage ---
+try {
+  const savedName = localStorage.getItem(NAME_KEY);
+  if (savedName) $('senderName').value = sanitizeName(savedName);
+  const savedHost = localStorage.getItem(HOST_KEY);
+  if (savedHost) $('hostedUrlInput').value = savedHost;
+} catch (e) {}
+
+function initFromUrl() {
+  const raw = location.search ? location.search.slice(1) : location.hash.replace(/^#/, '');
+  if (!raw) return false;
+  const params = new URLSearchParams(raw);
+  const t = params.get('t');
+  const sRaw = Number(params.get('s'));
+  if ((t === 'p' || t === 'd') && Number.isFinite(sRaw) && sRaw >= 0 && sRaw <= 100) {
+    active = { t, s: clamp(sRaw / 100) };
+    viewingShared = true;
+    manual = false;
+    sharedOwnerName = sanitizeName(params.get('n'));
+    $('sharedTitle').textContent = sharedOwnerName
+      ? `Viewing ${sharedOwnerName}'s color vision.`
+      : 'Viewing a shared profile.';
+    $('sharedBanner').hidden = false;
+    showScreen('result');
+    updateUI();
+    loadSampleScene();
+    setViewMode('split');
+    return true;
+  }
+  return false;
+}
+
+if (!initFromUrl()) {
+  try {
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+    if (
+      saved &&
+      saved.active &&
+      (saved.active.t === 'p' || saved.active.t === 'd') &&
+      Number.isFinite(saved.active.s)
+    ) {
+      active = { t: saved.active.t, s: clamp(saved.active.s) };
+      if (saved.measured && (saved.measured.t === 'p' || saved.measured.t === 'd') && Number.isFinite(saved.measured.s)) {
+        measured = {
+          t: saved.measured.t,
+          s: clamp(saved.measured.s),
+          kind: saved.measured.kind === 'normal' ? 'normal' : 'cvd',
+          ambiguous: !!saved.measured.ambiguous
+        };
+      }
+      manual = !!saved.manual;
+      showScreen('result');
+      updateUI();
+    }
+  } catch (e) {}
+}
+</script>
+</body>
+</html>
